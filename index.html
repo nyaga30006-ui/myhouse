@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>My Property – Nyaga</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+:root{
+  --bg:#0d0f18;--surface:#161923;--surface2:#1e2230;--border:#2a2f45;
+  --accent:#c9a84c;--accent2:#e8c96a;--text:#e8eaf0;--text2:#8b90a7;
+  --green:#4caf7d;--red:#e05c5c;--orange:#e09a3c;--blue:#4c8fe0;--purple:#9b6fe0;
+  --radius:12px;--nav-h:56px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── SYNC BANNER ── */
+#sync-banner{display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:linear-gradient(90deg,var(--green),#2d8a60);color:#fff;font-size:13px;font-weight:600;padding:10px 20px;text-align:center;animation:slideDown .3s ease}
+@keyframes slideDown{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+
+/* ── LOGIN ── */
+#login-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 60% 40%,#1e2230 0%,#0d0f18 70%);padding:20px}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px 32px 32px;width:100%;max-width:400px;box-shadow:0 32px 80px rgba(0,0,0,.6)}
+.login-logo{text-align:center;margin-bottom:24px}
+.login-logo .brand{font-family:'Playfair Display',serif;font-size:28px;color:var(--accent);letter-spacing:1px}
+.login-logo .sub{font-size:11px;color:var(--text2);margin-top:4px;letter-spacing:2px;text-transform:uppercase}
+.welcome-msg{background:linear-gradient(135deg,#c9a84c18,#c9a84c0a);border:1px solid #c9a84c33;border-radius:var(--radius);padding:12px 16px;margin-bottom:24px;font-size:14px;color:var(--accent2);text-align:center;font-weight:500}
+label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text2);margin-bottom:6px}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);padding:13px 14px;font-size:15px;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s;appearance:none;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b90a7' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+.field{margin-bottom:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border:none;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;transition:all .18s;font-family:'Inter',sans-serif;touch-action:manipulation}
+.btn-gold{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#111;width:100%;padding:15px;font-size:16px;margin-top:4px}
+.btn-gold:active{opacity:.82;transform:scale(.98)}
+.btn-primary{background:var(--accent);color:#111}.btn-primary:active{opacity:.82}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:active{opacity:.82}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}.btn-ghost:active{border-color:var(--accent);color:var(--accent)}
+.btn-orange{background:var(--orange);color:#fff}.btn-orange:active{opacity:.82}
+.btn-green{background:var(--green);color:#fff}.btn-green:active{opacity:.82}
+.btn-sm{padding:8px 13px;font-size:12px}
+.err{color:var(--red);font-size:13px;margin-top:8px;text-align:center}
+.login-footer{margin-top:18px;text-align:center;font-size:12px;color:var(--text2)}
+.login-footer span{color:var(--accent);font-weight:600}
+
+/* ── APP SHELL ── */
+#app{display:none;min-height:100vh;padding-bottom:80px}
+
+/* ── HEADER ── */
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:54px;position:sticky;top:0;z-index:300}
+.header-left{display:flex;align-items:center;gap:10px}
+.header-brand{font-family:'Playfair Display',serif;color:var(--accent);font-size:18px}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green);animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.header-right{display:flex;align-items:center;gap:8px}
+.user-chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--accent);font-weight:600}
+.role-chip{display:none}
+
+/* ── BOTTOM NAV (mobile-first) ── */
+#bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:300;background:var(--surface);border-top:1px solid var(--border);display:flex;height:var(--nav-h);padding-bottom:env(safe-area-inset-bottom)}
+.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;color:var(--text2);font-size:10px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:color .18s;padding:6px 0;touch-action:manipulation;position:relative}
+.bnav-btn .bicon{font-size:20px;line-height:1}
+.bnav-btn.active{color:var(--accent)}
+.bnav-btn.active::after{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--accent);border-radius:0 0 2px 2px}
+.bnav-badge{position:absolute;top:4px;right:calc(50% - 18px);background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:10px;min-width:16px;text-align:center}
+
+/* ── TOP NAV (desktop) ── */
+#top-nav{display:none;background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;gap:2px;overflow-x:auto}
+.nav-btn{padding:13px 16px;background:none;border:none;color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:all .18s;font-family:'Inter',sans-serif;white-space:nowrap}
+.nav-btn:hover,.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+main{padding:16px;max-width:1200px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;position:relative;overflow:hidden;cursor:pointer;transition:border-color .18s}
+.stat-card:active{border-color:var(--accent)}
+.stat-card .sc-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text2);margin-bottom:6px}
+.stat-card .sc-value{font-size:22px;font-weight:700;line-height:1.1}
+.stat-card .sc-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:28px;opacity:.18}
+.stat-card .sc-sub{font-size:11px;color:var(--text2);margin-top:4px}
+
+/* ── QUICK-ACTION CARDS (dashboard) ── */
+.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.quick-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;cursor:pointer;transition:all .18s;touch-action:manipulation}
+.quick-card:active{border-color:var(--accent);background:var(--surface2)}
+.quick-card .qc-icon{font-size:30px}
+.quick-card .qc-label{font-size:13px;font-weight:600;color:var(--text)}
+.quick-card .qc-sub{font-size:11px;color:var(--text2);line-height:1.4}
+.quick-card .qc-badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
+
+/* ── OVERVIEW ROW ── */
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.card-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text2);margin-bottom:12px}
+.bar-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;font-size:13px}
+.bar-bg{background:var(--surface2);border-radius:4px;height:6px;overflow:hidden;margin-bottom:10px}
+.bar-fill{height:100%;border-radius:4px;transition:width .5s}
+
+/* ── PAGE HEADERS ── */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.page-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--accent)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search-bar{padding:10px 13px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;outline:none;font-family:'Inter',sans-serif;flex:1;min-width:140px}
+.search-bar:focus{border-color:var(--accent)}
+.filter-sel{padding:10px 28px 10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238b90a7' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;font-family:'Inter',sans-serif;outline:none}
+
+/* ── ROOM CARDS (mobile) ── */
+.room-cards{display:flex;flex-direction:column;gap:10px}
+.room-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.room-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.room-card-num{font-weight:700;font-size:15px}
+.room-card-body{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px;margin-bottom:12px}
+.rci{display:flex;flex-direction:column;gap:2px}
+.rci-label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);font-weight:600}
+.rci-val{font-weight:600;font-size:14px}
+.room-card-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.badge-paid{background:#4caf7d18;color:var(--green);border:1px solid #4caf7d44}
+.badge-unpaid{background:#e05c5c18;color:var(--red);border:1px solid #e05c5c44}
+.badge-partial{background:#e09a3c18;color:var(--orange);border:1px solid #e09a3c44}
+.badge-over{background:#4c8fe018;color:var(--blue);border:1px solid #4c8fe044}
+.badge-open{background:#e05c5c18;color:var(--red);border:1px solid #e05c5c44}
+.badge-progress{background:#e09a3c18;color:var(--orange);border:1px solid #e09a3c44}
+.badge-resolved{background:#4caf7d18;color:var(--green);border:1px solid #4caf7d44}
+
+/* ── DIFF COLOURS ── */
+.diff-pos{color:var(--blue);font-weight:700}
+.diff-neg{color:var(--red);font-weight:700}
+.diff-zero{color:var(--green);font-weight:700}
+
+/* ── MAINTENANCE CARDS ── */
+.maint-cards{display:flex;flex-direction:column;gap:10px}
+.maint-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.maint-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.maint-card-title{font-weight:600;font-size:14px;line-height:1.3}
+.maint-card-meta{font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.6}
+.maint-card-actions{display:flex;gap:8px;flex-wrap:wrap}
+.priority-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0;margin-top:4px}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:600;align-items:flex-end;justify-content:center;padding:0}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:24px 20px 32px;width:100%;max-width:600px;max-height:92vh;overflow-y:auto;box-shadow:0 -20px 60px rgba(0,0,0,.6)}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:20px;color:var(--accent)}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+.modal-actions .btn{flex:1;min-width:100px}
+
+/* ── SETTINGS ── */
+.settings-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.settings-section h3{font-size:15px;font-weight:600;margin-bottom:16px;color:var(--accent)}
+
+/* ── USERS LIST ── */
+.user-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);gap:10px}
+.user-row:last-child{border-bottom:none}
+.user-info{flex:1}
+.user-name{font-weight:600;font-size:14px}
+.user-role-tag{font-size:11px;color:var(--text2)}
+
+/* ── HISTORY TABLE ── */
+.hist-scroll{overflow-x:auto;margin-top:10px}
+.hist-table{width:100%;border-collapse:collapse;font-size:12px;min-width:380px}
+.hist-table th{padding:8px 10px;background:var(--surface2);color:var(--text2);text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border)}
+.hist-table td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text2)}
+
+/* ── CYCLE INFO BAR ── */
+.cycle-bar{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin-bottom:16px;font-size:13px;flex-wrap:wrap}
+.cycle-label{color:var(--text2);font-size:12px}
+.cycle-val{color:var(--accent);font-weight:700;font-size:13px}
+
+/* ── NEW TENANT WARNING ── */
+.warning-box{background:#e05c5c18;border:1px solid #e05c5c55;border-radius:var(--radius);padding:14px;margin-bottom:16px;display:none}
+.warning-box .wb-title{font-weight:700;color:var(--red);margin-bottom:6px;font-size:14px}
+.warning-box .wb-body{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* ── FOOTER ── */
+.app-footer{text-align:center;padding:14px 20px 8px;font-size:12px;color:var(--text2);border-top:1px solid var(--border);margin-top:30px}
+.app-footer span{color:var(--accent);font-weight:600}
+
+textarea{resize:vertical;min-height:80px}
+.two-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:400px){.two-grid{grid-template-columns:1fr}}
+
+/* ── DESKTOP OVERRIDES ── */
+@media(min-width:768px){
+  #bottom-nav{display:none}
+  #top-nav{display:flex}
+  #app{padding-bottom:0}
+  main{padding:24px}
+  header{padding:0 24px;height:60px}
+  .header-brand{font-size:20px}
+  .role-chip{display:inline-block;background:#4c8fe018;border:1px solid #4c8fe033;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.5px}
+  .stats-grid{grid-template-columns:repeat(4,1fr)}
+  .quick-grid{grid-template-columns:repeat(4,1fr)}
+  .overview-grid{grid-template-columns:1fr 1fr}
+  .modal-overlay{align-items:center;padding:20px}
+  .modal{border-radius:16px;padding:30px;max-width:540px}
+  .modal-handle{display:none}
+}
+@media(min-width:1024px){
+  .stats-grid{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div id="sync-banner"></div>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="brand">My Property</div>
+      <div class="sub">Nyaga Management</div>
+    </div>
+    <div class="welcome-msg" id="login-welcome-msg">Welcome to Nyaga Property</div>
+    <div class="field"><label>Username</label><input type="text" id="login-user" placeholder="Your username" autocomplete="username" inputmode="text"/></div>
+    <div class="field"><label>Password</label><input type="password" id="login-pass" placeholder="Your password" autocomplete="current-password"/></div>
+    <button class="btn btn-gold" onclick="doLogin()">Sign In</button>
+    <div class="err" id="login-err"></div>
+  </div>
+  <div class="login-footer">Made by <span>Ian Murimi Nyaga</span></div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="app">
+  <header>
+    <div class="header-left">
+      <div class="header-brand">My Property</div>
+      <div class="sync-dot" title="Live sync"></div>
+    </div>
+    <div class="header-right">
+      <span class="role-chip" id="header-role"></span>
+      <span class="user-chip" id="header-username"></span>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()" style="padding:7px 12px;font-size:12px">Out</button>
+    </div>
+  </header>
+
+  <!-- Desktop nav -->
+  <nav id="top-nav">
+    <button class="nav-btn active" id="tnav-dashboard" onclick="goPage('dashboard',this,'tnav-dashboard')">📊 Dashboard</button>
+    <button class="nav-btn" id="tnav-rooms" onclick="goPage('rooms',this,'tnav-rooms')">🏠 Rooms & Rent</button>
+    <button class="nav-btn" id="tnav-maintenance" onclick="goPage('maintenance',this,'tnav-maintenance')">🔧 Maintenance</button>
+    <button class="nav-btn" id="tnav-settings" onclick="goPage('settings',this,'tnav-settings')">⚙️ Settings</button>
+  </nav>
+
+  <main>
+
+    <!-- ── DASHBOARD (admin only) ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1 class="page-title">Dashboard</h1>
+        <span id="dash-date" style="font-size:12px;color:var(--text2)"></span>
+      </div>
+
+      <!-- STAT CARDS row -->
+      <div class="stats-grid" id="dash-stats"></div>
+
+      <!-- QUICK ACTION CARDS -->
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text2);margin-bottom:10px">Quick Actions</div>
+      <div class="quick-grid" id="dash-quick"></div>
+
+      <!-- OVERVIEW -->
+      <div class="overview-grid">
+        <div class="card"><div class="card-title">Payment Status</div><div id="dash-overview"></div></div>
+        <div class="card"><div class="card-title">Maintenance</div><div id="dash-maint-overview"></div></div>
+      </div>
+
+      <!-- RECENT ISSUES -->
+      <div class="card" style="margin-top:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div class="card-title" style="margin-bottom:0">Open Issues</div>
+          <button class="btn btn-ghost btn-sm" onclick="jumpToMaintenance()">View All →</button>
+        </div>
+        <div id="dash-open-issues"></div>
+      </div>
+
+      <!-- CYCLE HISTORY -->
+      <div class="card" style="margin-top:12px">
+        <div class="card-title">Monthly Reset History</div>
+        <div class="hist-scroll"><table class="hist-table"><thead><tr><th>Date</th><th>Rooms</th><th>Credits Kept</th><th>Arrears</th><th>By</th></tr></thead><tbody id="cycle-history-tbody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ── ROOMS & RENT ── -->
+    <div class="page" id="page-rooms">
+      <div class="page-header">
+        <h1 class="page-title">Rooms & Rent</h1>
+        <button class="btn btn-primary btn-sm" onclick="openRoomModal()">+ Add Room</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <input class="search-bar" id="room-search" placeholder="Search room / tenant…" oninput="renderRooms()"/>
+        <select class="filter-sel" id="room-filter-status" onchange="renderRooms()">
+          <option value="">All Status</option>
+          <option value="paid">Paid</option>
+          <option value="unpaid">Unpaid</option>
+          <option value="partial">Underpaid</option>
+          <option value="over">Overpaid</option>
+        </select>
+      </div>
+      <!-- Cycle info -->
+      <div class="cycle-bar" id="rooms-cycle-bar"></div>
+      <div class="room-cards" id="room-cards-list"></div>
+    </div>
+
+    <!-- ── MAINTENANCE ── -->
+    <div class="page" id="page-maintenance">
+      <div class="page-header">
+        <h1 class="page-title">Maintenance</h1>
+        <button class="btn btn-primary btn-sm" onclick="openMaintModal()">+ Log Issue</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+        <input class="search-bar" id="maint-search" placeholder="Search issues…" oninput="renderMaint()"/>
+        <select class="filter-sel" id="maint-filter-status" onchange="renderMaint()">
+          <option value="">All Status</option>
+          <option value="open">Open</option>
+          <option value="in-progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+        </select>
+        <select class="filter-sel" id="maint-filter-floor" onchange="renderMaint()">
+          <option value="">All Floors</option>
+        </select>
+      </div>
+      <div class="maint-cards" id="maint-cards-list"></div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div class="page" id="page-settings">
+      <div class="page-header"><h1 class="page-title">Settings</h1></div>
+
+      <div class="settings-section">
+        <h3>🔑 Change My Password</h3>
+        <div class="field"><label>Current Password</label><input type="password" id="pwd-current"/></div>
+        <div class="field"><label>New Password</label><input type="password" id="pwd-new"/></div>
+        <div class="field"><label>Confirm New Password</label><input type="password" id="pwd-confirm"/></div>
+        <button class="btn btn-primary" onclick="changePassword()">Update Password</button>
+        <div id="pwd-msg" style="margin-top:10px;font-size:13px;"></div>
+      </div>
+
+      <div class="settings-section" id="section-users">
+        <h3>👥 User Management</h3>
+        <button class="btn btn-primary btn-sm" onclick="openUserModal()" style="margin-bottom:14px">+ Add User</button>
+        <div id="users-list"></div>
+      </div>
+
+      <div class="settings-section" id="section-billing">
+        <h3>🔄 Monthly Billing Reset (2nd of each month)</h3>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.7">
+          On the <strong style="color:var(--accent)">2nd of every month</strong>, all rooms reset:<br>
+          • <strong style="color:var(--green)">Overpaid</strong> → credit carries forward to reduce next month's rent<br>
+          • <strong style="color:var(--red)">Underpaid/Unpaid</strong> → arrears recorded, paid resets to 0<br>
+          • <strong style="color:var(--green)">Fully paid</strong> → paid resets to 0, new cycle begins
+        </p>
+        <div id="next-reset-info" style="font-size:13px;color:var(--text2);margin-bottom:14px;"></div>
+        <button class="btn btn-orange" onclick="runMonthlyReset(true)">⟳ Run Reset Manually</button>
+        <div id="billing-msg" style="margin-top:12px;font-size:13px;"></div>
+      </div>
+
+      <div class="settings-section" id="section-propinfo">
+        <h3>🏢 Property Info</h3>
+        <div class="field"><label>Property Display Name</label><input type="text" id="prop-name"/></div>
+        <button class="btn btn-primary" onclick="savePropInfo()">Save</button>
+        <div id="prop-msg" style="margin-top:10px;font-size:13px;"></div>
+      </div>
+    </div>
+
+  </main>
+  <footer class="app-footer">Made by <span>Ian Murimi Nyaga</span> · Nyaga Property Management</footer>
+</div>
+
+<!-- Bottom nav (mobile) -->
+<div id="bottom-nav">
+  <button class="bnav-btn active" id="bnav-dashboard" onclick="goPage('dashboard',this,'bnav-dashboard')">
+    <span class="bicon">📊</span>Dashboard
+  </button>
+  <button class="bnav-btn" id="bnav-rooms" onclick="goPage('rooms',this,'bnav-rooms')">
+    <span class="bicon">🏠</span>Rooms
+  </button>
+  <button class="bnav-btn" id="bnav-maintenance" onclick="goPage('maintenance',this,'bnav-maintenance')">
+    <span class="bicon">🔧</span>Maintenance
+    <span class="bnav-badge" id="maint-badge" style="display:none">0</span>
+  </button>
+  <button class="bnav-btn" id="bnav-settings" onclick="goPage('settings',this,'bnav-settings')">
+    <span class="bicon">⚙️</span>Settings
+  </button>
+</div>
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- Room Modal -->
+<div class="modal-overlay" id="room-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="room-modal-title">Add Room</div>
+    <input type="hidden" id="room-edit-id"/>
+    <div class="two-grid">
+      <div class="field"><label>Room Number</label><input type="text" id="room-number" placeholder="e.g. 101" inputmode="text"/></div>
+      <div class="field"><label>Floor</label><select id="room-floor"></select></div>
+    </div>
+    <div class="field"><label>Tenant Name</label><input type="text" id="room-tenant" placeholder="Leave blank if vacant"/></div>
+    <div class="field"><label>Monthly Rent (KES)</label><select id="room-rent"></select></div>
+    <div class="field"><label>Amount Paid (KES)</label><input type="number" id="room-paid" min="0" value="0" inputmode="numeric"/></div>
+
+    <!-- NEW TENANT WARNING -->
+    <div class="warning-box" id="new-tenant-warning">
+      <div class="wb-title">⚠️ New Tenant Detected</div>
+      <div class="wb-body">You have changed the tenant name. If a <strong>new tenant</strong> has moved in, click <strong>"Reset for New Tenant"</strong> below to clear all previous balances, credits and arrears for this room. This <strong>cannot be undone</strong>.</div>
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-danger btn-sm" onclick="confirmNewTenantReset()">🔄 Reset for New Tenant</button>
+        <button class="btn btn-ghost btn-sm" onclick="dismissNewTenantWarning()">Keep Previous Balance</button>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('room-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRoom()">Save Room</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Tenant Confirm -->
+<div class="modal-overlay" id="new-tenant-confirm-modal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-handle"></div>
+    <div class="modal-title" style="color:var(--red)">⚠️ Reset Room Data?</div>
+    <p style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:8px">
+      This will permanently clear:<br>
+      • All payment history & balances<br>
+      • Any carried-over credit or arrears<br>
+      • Previous tenant's payment record
+    </p>
+    <p style="font-size:13px;color:var(--red);font-weight:600">This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('new-tenant-confirm-modal')">Cancel</button>
+      <button class="btn btn-danger" onclick="executeNewTenantReset()">Yes, Reset Room</button>
+    </div>
+  </div>
+</div>
+
+<!-- Maintenance Modal -->
+<div class="modal-overlay" id="maint-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="maint-modal-title">Log Maintenance Issue</div>
+    <input type="hidden" id="maint-edit-id"/>
+    <div class="field"><label>Floor</label><select id="maint-floor" onchange="populateMaintAreas()"></select></div>
+    <div class="field"><label>Area / Room</label><select id="maint-area"></select></div>
+    <div class="field"><label>Issue Title</label><input type="text" id="maint-title" placeholder="e.g. Leaking pipe"/></div>
+    <div class="field"><label>Description</label><textarea id="maint-desc" placeholder="Describe the issue…"></textarea></div>
+    <div class="two-grid">
+      <div class="field"><label>Priority</label>
+        <select id="maint-priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="urgent">Urgent</option></select>
+      </div>
+      <div class="field"><label>Status</label>
+        <select id="maint-status"><option value="open">Open</option><option value="in-progress">In Progress</option><option value="resolved">Resolved</option></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('maint-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMaint()">Save Issue</button>
+    </div>
+  </div>
+</div>
+
+<!-- User Modal -->
+<div class="modal-overlay" id="user-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add New User</div>
+    <div class="field"><label>Username</label><input type="text" id="new-username"/></div>
+    <div class="field"><label>Password</label><input type="password" id="new-password"/></div>
+    <div class="field"><label>Role</label>
+      <select id="new-role">
+        <option value="admin">Admin (sees Dashboard + full access)</option>
+        <option value="manager">Manager (no Dashboard, full access)</option>
+        <option value="caretaker">Caretaker (no Dashboard, full access)</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('user-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveUser()">Add User</button>
+    </div>
+    <div id="user-err" class="err"></div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-handle"></div>
+    <div class="modal-title" style="color:var(--red)" id="confirm-modal-title">Confirm</div>
+    <p id="confirm-msg" style="color:var(--text2);font-size:14px;margin-bottom:20px;line-height:1.6"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('confirm-modal')">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  CONSTANTS
+// ══════════════════════════════════════════
+const FLOORS=7;
+const FLOOR_LABELS=['Ground Floor','1st Floor','2nd Floor','3rd Floor','4th Floor','5th Floor','6th Floor'];
+const RENT_OPTIONS=[];for(let r=3000;r<=20000;r+=500)RENT_OPTIONS.push(r);
+const PRIO_COLOR={low:'var(--text2)',medium:'var(--blue)',high:'var(--orange)',urgent:'var(--red)'};
+
+// ══════════════════════════════════════════
+//  STORAGE
+// ══════════════════════════════════════════
+function save(key,val){
+  localStorage.setItem('nyaga_'+key,JSON.stringify(val));
+  try{bc&&bc.postMessage({key,ts:Date.now(),user:currentUser?.username||'?'});}catch(e){}
+}
+function load(key,def){try{const v=localStorage.getItem('nyaga_'+key);return v?JSON.parse(v):def;}catch(e){return def;}}
+
+// ══════════════════════════════════════════
+//  SYNC
+// ══════════════════════════════════════════
+let bc;try{bc=new BroadcastChannel('nyaga_v3');}catch(e){bc=null;}
+if(bc)bc.onmessage=evt=>{if(!currentUser||evt.data.user===currentUser.username)return;showSync(`🔄 ${evt.data.key} updated`);refreshCurrent();};
+window.addEventListener('storage',evt=>{if(!evt.key||!evt.key.startsWith('nyaga_')||!currentUser)return;showSync('🔄 Data updated');refreshCurrent();});
+
+let _ph={};
+setInterval(()=>{
+  if(!currentUser)return;
+  ['rooms','maintenance','users','propname','cycleHistory'].forEach(k=>{
+    const r=localStorage.getItem('nyaga_'+k)||'';
+    if(_ph[k]!==undefined&&_ph[k]!==r){showSync('🔄 Data synced');refreshCurrent();}
+    _ph[k]=r;
+  });
+},5000);
+
+function refreshCurrent(){
+  const pg=document.querySelector('.page.active')?.id;
+  if(pg==='page-dashboard')renderDashboard();
+  else if(pg==='page-rooms')renderRooms();
+  else if(pg==='page-maintenance')renderMaint();
+  else if(pg==='page-settings')renderUsers();
+  updateMaintBadge();
+}
+function showSync(msg){const b=document.getElementById('sync-banner');b.textContent=msg;b.style.display='block';clearTimeout(b._t);b._t=setTimeout(()=>b.style.display='none',3000);}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+function initData(){
+  if(!localStorage.getItem('nyaga_users'))
+    localStorage.setItem('nyaga_users',JSON.stringify([
+      {id:'u1',username:'admin',password:'admin123',role:'admin'},
+      {id:'u2',username:'nyaga',password:'nyaga2024',role:'manager'}
+    ]));
+  if(!localStorage.getItem('nyaga_rooms')){
+    const rooms=[];const rc=[3000,3500,4000,4500,5000];
+    for(let i=1;i<=83;i++){
+      const floor=Math.min(Math.floor((i-1)/12),FLOORS-1);
+      rooms.push({id:'r'+i,number:'Room '+String(i).padStart(2,'0'),floor,tenant:'',rent:rc[(i-1)%5],paid:0,credit:0,lastResetMonth:''});
+    }
+    localStorage.setItem('nyaga_rooms',JSON.stringify(rooms));
+  }
+  if(!localStorage.getItem('nyaga_maintenance'))localStorage.setItem('nyaga_maintenance',JSON.stringify([]));
+  if(!localStorage.getItem('nyaga_propname'))localStorage.setItem('nyaga_propname',JSON.stringify('Nyaga Property'));
+  if(!localStorage.getItem('nyaga_cycleHistory'))localStorage.setItem('nyaga_cycleHistory',JSON.stringify([]));
+}
+initData();
+let currentUser=null;
+let _originalTenant='';  // tracks tenant name before edit
+
+// ══════════════════════════════════════════
+//  MONTHLY RESET (2nd of each month)
+// ══════════════════════════════════════════
+function getMonthKey(d){return `${d.getFullYear()}-${d.getMonth()+1}`;}
+
+function checkAndAutoReset(){
+  const now=new Date();
+  if(now.getDate()<2)return;  // only run on or after 2nd
+  const thisMonth=getMonthKey(now);
+  const hist=load('cycleHistory',[]);
+  if(hist.length&&hist[0].monthKey===thisMonth)return;  // already reset this month
+  runMonthlyReset(false);
+}
+
+function runMonthlyReset(manual){
+  const now=new Date();
+  const thisMonth=getMonthKey(now);
+  const today=now.toLocaleDateString('en-KE');
+  const rooms=load('rooms',[]);
+  let processed=0,credited=0,arrears=0;
+
+  rooms.forEach(r=>{
+    if(!manual&&r.lastResetMonth===thisMonth)return;  // already reset this room
+    const eff=(r.paid||0)+(r.credit||0);
+    const diff=eff-r.rent;
+    if(diff>0){r.credit=diff;credited++;}
+    else if(diff<0){arrears++;r.credit=0;}
+    else{r.credit=0;}
+    r.paid=0;
+    r.lastResetMonth=thisMonth;
+    processed++;
+  });
+
+  if(processed===0){
+    if(manual){const m=document.getElementById('billing-msg');m.style.color='var(--text2)';m.textContent='No rooms to reset (already done this month).';setTimeout(()=>m.textContent='',4000);}
+    return;
+  }
+
+  const hist=load('cycleHistory',[]);
+  hist.unshift({date:today,monthKey:thisMonth,processed,credited,arrears,by:currentUser?.username||'auto'});
+  if(hist.length>24)hist.pop();
+  save('rooms',rooms);save('cycleHistory',hist);
+
+  if(manual){
+    const m=document.getElementById('billing-msg');
+    m.style.color='var(--green)';m.textContent=`✓ Reset complete: ${processed} rooms. ${credited} with credit carried forward, ${arrears} with arrears.`;
+    setTimeout(()=>m.textContent='',6000);
+  }
+  renderRooms();if(currentUser?.role==='admin')renderDashboard();
+  showSync(`✓ Monthly reset: ${processed} rooms processed`);
+}
+
+function nextResetDate(){
+  const n=new Date();
+  let y=n.getFullYear(),mo=n.getMonth();
+  if(n.getDate()>=2){mo++;if(mo>11){mo=0;y++;}}
+  return new Date(y,mo,2).toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric'});
+}
+
+// ══════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value;
+  const found=load('users',[]).find(x=>x.username===u&&x.password===p);
+  if(!found){document.getElementById('login-err').textContent='Invalid username or password.';return;}
+  currentUser=found;
+  ['login-user','login-pass'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('login-err').textContent='';
+  bootApp();
+}
+
+function bootApp(){
+  const propname=load('propname','Nyaga Property');
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('header-username').textContent=currentUser.username;
+  document.getElementById('header-role').textContent=currentUser.role;
+  document.getElementById('prop-name').value=propname;
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+
+  const isAdmin=currentUser.role==='admin';
+  // Show/hide nav items
+  document.getElementById('bnav-dashboard').style.display=isAdmin?'':'none';
+  document.getElementById('tnav-dashboard').style.display=isAdmin?'':'none';
+  document.getElementById('section-users').style.display=isAdmin?'':'none';
+  document.getElementById('section-billing').style.display=isAdmin?'':'none';
+  document.getElementById('section-propinfo').style.display=isAdmin?'':'none';
+
+  // Update next reset info
+  document.getElementById('next-reset-info').textContent=`Next automatic reset: ${nextResetDate()}`;
+
+  ['rooms','maintenance','users','propname','cycleHistory'].forEach(k=>{_ph[k]=localStorage.getItem('nyaga_'+k)||'';});
+
+  populateFloorFilter();
+  renderRooms();renderMaint();renderUsers();
+  updateMaintBadge();
+
+  if(isAdmin){
+    renderDashboard();
+    checkAndAutoReset();
+    goPage('dashboard',document.getElementById('bnav-dashboard')||null,'bnav-dashboard');
+  } else {
+    goPage('rooms',document.getElementById('bnav-rooms'),'bnav-rooms');
+  }
+}
+
+function doLogout(){
+  currentUser=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+}
+document.getElementById('login-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('login-user').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+function goPage(name,btn,btnId){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn,.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(btn)btn.classList.add('active');
+  // sync both navs
+  if(btnId){
+    const pair={bnav:'tnav',tnav:'bnav'}[btnId.split('-')[0]];
+    if(pair){const other=document.getElementById(pair+'-'+name);if(other)other.classList.add('active');}
+  }
+  if(name==='dashboard')renderDashboard();
+  else if(name==='rooms')renderRooms();
+  else if(name==='maintenance')renderMaint();
+  else if(name==='settings')renderUsers();
+}
+
+function jumpToMaintenance(){
+  const isAdmin=currentUser?.role==='admin';
+  const btn=document.getElementById(isAdmin?'bnav-maintenance':'bnav-maintenance');
+  goPage('maintenance',btn,'bnav-maintenance');
+}
+
+// ══════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════
+function getRoomStatus(r){
+  const eff=(r.paid||0)+(r.credit||0);
+  const d=eff-r.rent;
+  if((r.paid||0)===0&&!(r.credit>0))return 'unpaid';
+  if(d===0)return 'paid';
+  if(d>0)return 'over';
+  return 'partial';
+}
+
+function renderDashboard(){
+  if(currentUser?.role!=='admin')return;
+  const rooms=load('rooms',[]);
+  const maints=load('maintenance',[]);
+  let totalRent=0,totalPaid=0,paidC=0,unpaidC=0,overC=0,partialC=0;
+  rooms.forEach(r=>{
+    totalRent+=r.rent;totalPaid+=(r.paid||0);
+    const s=getRoomStatus(r);
+    if(s==='paid')paidC++;else if(s==='unpaid')unpaidC++;else if(s==='over')overC++;else partialC++;
+  });
+  const openM=maints.filter(m=>m.status==='open');
+  const inpM=maints.filter(m=>m.status==='in-progress').length;
+  const resM=maints.filter(m=>m.status==='resolved').length;
+  const urgM=maints.filter(m=>m.priority==='urgent'&&m.status!=='resolved').length;
+
+  // Stat cards — clickable
+  document.getElementById('dash-stats').innerHTML=[
+    {label:'Total Rooms',val:rooms.length,icon:'🏢',color:'var(--accent)',sub:'',action:''},
+    {label:'Collected',val:'KES '+(totalPaid/1000).toFixed(1)+'k',icon:'💰',color:'var(--green)',sub:`of KES ${(totalRent/1000).toFixed(1)}k expected`,action:''},
+    {label:'Outstanding',val:'KES '+Math.max(0,(totalRent-totalPaid)/1000).toFixed(1)+'k',icon:'📉',color:'var(--red)',sub:`${unpaidC+partialC} rooms behind`,action:'rooms'},
+    {label:'Open Issues',val:openM.length,icon:'🔧',color:openM.length>0?'var(--orange)':'var(--text2)',sub:`${urgM} urgent`,action:'maintenance'},
+  ].map(s=>`
+    <div class="stat-card" onclick="${s.action?`goPage('${s.action}',document.getElementById('bnav-${s.action}'),'bnav-${s.action}')`:''}" style="${s.action?'':'cursor:default'}">
+      <div class="sc-label">${s.label}</div>
+      <div class="sc-value" style="color:${s.color}">${s.val}</div>
+      ${s.sub?`<div class="sc-sub">${s.sub}</div>`:''}
+      <div class="sc-icon">${s.icon}</div>
+    </div>`).join('');
+
+  // Quick action cards
+  document.getElementById('dash-quick').innerHTML=[
+    {icon:'🔧',label:'Maintenance',sub:`${openM.length} open issue${openM.length!==1?'s':''}`,badge:openM.length,action:'maintenance'},
+    {icon:'🏠',label:'Rooms & Rent',sub:`${unpaidC} unpaid, ${partialC} underpaid`,badge:unpaidC+partialC,action:'rooms'},
+    {icon:'💸',label:`${unpaidC} Unpaid Rooms`,sub:'Tap to filter unpaid',badge:0,action:'rooms',filter:'unpaid'},
+    {icon:'⚙️',label:'Settings',sub:'Users, billing, info',badge:0,action:'settings'},
+  ].map(q=>`
+    <div class="quick-card" onclick="${q.filter?`setRoomFilter('${q.filter}')`:`goPage('${q.action}',document.getElementById('bnav-${q.action}'),'bnav-${q.action}')`}">
+      <div class="qc-icon">${q.icon}</div>
+      <div class="qc-label">${q.label}</div>
+      <div class="qc-sub">${q.sub}</div>
+      ${q.badge>0?`<span class="qc-badge">${q.badge}</span>`:''}
+    </div>`).join('');
+
+  // Payment overview bars
+  document.getElementById('dash-overview').innerHTML=[
+    {label:'Paid',count:paidC,color:'var(--green)'},
+    {label:'Unpaid',count:unpaidC,color:'var(--red)'},
+    {label:'Underpaid',count:partialC,color:'var(--orange)'},
+    {label:'Overpaid',count:overC,color:'var(--blue)'},
+  ].map(o=>`
+    <div class="bar-row"><span style="color:var(--text2);font-size:13px">${o.label}</span><strong style="color:${o.color}">${o.count}</strong></div>
+    <div class="bar-bg"><div class="bar-fill" style="width:${rooms.length?((o.count/rooms.length)*100).toFixed(1):0}%;background:${o.color}"></div></div>
+  `).join('');
+
+  // Maintenance overview
+  document.getElementById('dash-maint-overview').innerHTML=[
+    {label:'Open',count:openM.length,color:'var(--red)'},
+    {label:'In Progress',count:inpM,color:'var(--orange)'},
+    {label:'Resolved',count:resM,color:'var(--green)'},
+    {label:'Urgent',count:urgM,color:'var(--red)'},
+  ].map(m=>`
+    <div class="bar-row" style="margin-bottom:6px">
+      <span style="font-size:13px;color:var(--text2);display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:${m.color};display:inline-block"></span>${m.label}</span>
+      <strong style="color:${m.color}">${m.count}</strong>
+    </div>`).join('');
+
+  // Open issues list (clickable → maintenance)
+  const recent=openM.slice(0,5);
+  document.getElementById('dash-open-issues').innerHTML=recent.length
+    ? recent.map(m=>`
+      <div onclick="jumpToMaintenance()" style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer" class="issue-row">
+        <span style="font-size:20px;flex-shrink:0">${{low:'🔵',medium:'🟡',high:'🟠',urgent:'🔴'}[m.priority]||'⚪'}</span>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:13px">${m.title}</div>
+          <div style="font-size:12px;color:var(--text2)">${m.area} · ${FLOOR_LABELS[m.floor]||''} · ${m.date}</div>
+        </div>
+        <span class="badge badge-open" style="font-size:10px;flex-shrink:0">${m.status}</span>
+      </div>`).join('')+'<div style="text-align:center;padding:10px 0"><button class="btn btn-ghost btn-sm" onclick="jumpToMaintenance()">View all maintenance →</button></div>'
+    : '<div style="text-align:center;padding:20px;color:var(--green);font-size:13px">✓ No open issues</div>';
+
+  // Reset history
+  const hist=load('cycleHistory',[]).slice(0,10);
+  document.getElementById('cycle-history-tbody').innerHTML=hist.length
+    ? hist.map(h=>`<tr><td>${h.date}</td><td>${h.processed}</td><td>${h.credited}</td><td>${h.arrears}</td><td>${h.by||'–'}</td></tr>`).join('')
+    : '<tr><td colspan="5" style="text-align:center;color:var(--text2);padding:14px">No resets yet</td></tr>';
+
+  updateMaintBadge();
+}
+
+function setRoomFilter(status){
+  document.getElementById('room-filter-status').value=status;
+  const btn=document.getElementById('bnav-rooms');
+  goPage('rooms',btn,'bnav-rooms');
+  renderRooms();
+}
+
+function updateMaintBadge(){
+  const open=load('maintenance',[]).filter(m=>m.status==='open').length;
+  const badge=document.getElementById('maint-badge');
+  if(badge){badge.textContent=open;badge.style.display=open>0?'':'none';}
+}
+
+// ══════════════════════════════════════════
+//  ROOMS
+// ══════════════════════════════════════════
+function statusBadge(s){return {paid:'<span class="badge badge-paid">Paid</span>',unpaid:'<span class="badge badge-unpaid">Unpaid</span>',partial:'<span class="badge badge-partial">Underpaid</span>',over:'<span class="badge badge-over">Overpaid</span>'}[s]||'';}
+
+function renderRooms(){
+  const rooms=load('rooms',[]);
+  const q=(document.getElementById('room-search')?.value||'').toLowerCase();
+  const sf=document.getElementById('room-filter-status')?.value||'';
+
+  // cycle bar
+  const thisMonth=getMonthKey(new Date());
+  const notReset=rooms.filter(r=>r.lastResetMonth!==thisMonth).length;
+  const cb=document.getElementById('rooms-cycle-bar');
+  cb.innerHTML=`<span class="cycle-label">Next auto-reset:</span><span class="cycle-val">${nextResetDate()}</span>`
+    +(notReset>0&&currentUser?.role==='admin'?`<button class="btn btn-orange btn-sm" onclick="runMonthlyReset(true)">⟳ Reset Now</button>`:'');
+
+  const list=rooms.filter(r=>{
+    const mq=r.number.toLowerCase().includes(q)||r.tenant.toLowerCase().includes(q);
+    const mst=!sf||getRoomStatus(r)===sf;
+    return mq&&mst;
+  });
+
+  const el=document.getElementById('room-cards-list');
+  if(!list.length){el.innerHTML=`<div style="text-align:center;color:var(--text2);padding:40px;font-size:14px">No rooms found</div>`;return;}
+
+  el.innerHTML=list.map(r=>{
+    const eff=(r.paid||0)+(r.credit||0);
+    const diff=eff-r.rent;
+    const diffHtml=diff>0?`<span class="diff-pos">+KES ${diff.toLocaleString()}</span>`:diff<0?`<span class="diff-neg">-KES ${Math.abs(diff).toLocaleString()}</span>`:`<span class="diff-zero">Exact</span>`;
+    const creditLine=r.credit>0?`<span style="font-size:11px;color:var(--blue)"> (incl. +${r.credit.toLocaleString()} credit)</span>`:'';
+    return `
+    <div class="room-card">
+      <div class="room-card-header">
+        <span class="room-card-num">🏠 ${r.number}</span>
+        ${statusBadge(getRoomStatus(r))}
+      </div>
+      <div class="room-card-body">
+        <div class="rci"><div class="rci-label">Tenant</div><div class="rci-val" style="font-size:13px">${r.tenant||'<span style="color:var(--text2)">Vacant</span>'}</div></div>
+        <div class="rci"><div class="rci-label">Floor</div><div class="rci-val" style="font-size:13px;color:var(--text2)">${FLOOR_LABELS[r.floor]||'–'}</div></div>
+        <div class="rci"><div class="rci-label">Monthly Rent</div><div class="rci-val">KES ${r.rent.toLocaleString()}</div></div>
+        <div class="rci"><div class="rci-label">Paid</div><div class="rci-val">KES ${(r.paid||0).toLocaleString()}${creditLine}</div></div>
+        <div class="rci" style="grid-column:span 2"><div class="rci-label">Balance</div><div class="rci-val">${diffHtml}</div></div>
+      </div>
+      <div class="room-card-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openRoomModal('${r.id}')">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteRoom('${r.id}')">🗑 Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openRoomModal(id){
+  const edit=id?load('rooms',[]).find(x=>x.id===id):null;
+  document.getElementById('room-modal-title').textContent=id?'Edit Room':'Add Room';
+  document.getElementById('room-edit-id').value=id||'';
+  document.getElementById('room-number').value=edit?.number||'';
+  document.getElementById('room-tenant').value=edit?.tenant||'';
+  document.getElementById('room-paid').value=edit?.paid||0;
+  _originalTenant=edit?.tenant||'';
+  document.getElementById('new-tenant-warning').style.display='none';
+  populateRentSelect(edit?.rent||3000);
+  populateRoomFloorSelect(edit?.floor||0);
+  document.getElementById('room-modal').classList.add('open');
+
+  // Watch for tenant name change
+  const tenantInput=document.getElementById('room-tenant');
+  tenantInput.oninput=()=>{
+    const newVal=tenantInput.value.trim();
+    const warn=document.getElementById('new-tenant-warning');
+    warn.style.display=(id&&newVal&&newVal!==_originalTenant)?'block':'none';
+  };
+}
+
+function confirmNewTenantReset(){
+  closeModal('room-modal');
+  setTimeout(()=>document.getElementById('new-tenant-confirm-modal').classList.add('open'),200);
+}
+function dismissNewTenantWarning(){
+  document.getElementById('new-tenant-warning').style.display='none';
+}
+function executeNewTenantReset(){
+  closeModal('new-tenant-confirm-modal');
+  const id=document.getElementById('room-edit-id').value;
+  if(!id)return;
+  const rooms=load('rooms',[]);
+  const idx=rooms.findIndex(x=>x.id===id);
+  if(idx<0)return;
+  rooms[idx].paid=0;rooms[idx].credit=0;rooms[idx].lastResetMonth='';
+  // Also update tenant name from the form if it was open
+  const tn=document.getElementById('room-tenant').value.trim();
+  if(tn)rooms[idx].tenant=tn;
+  const rn=document.getElementById('room-number').value.trim();
+  if(rn)rooms[idx].number=rn;
+  const rent=parseInt(document.getElementById('room-rent').value);
+  if(rent)rooms[idx].rent=rent;
+  const fl=parseInt(document.getElementById('room-floor').value)||0;
+  rooms[idx].floor=fl;
+  save('rooms',rooms);
+  showSync('✓ Room reset for new tenant');
+  renderRooms();if(currentUser?.role==='admin')renderDashboard();
+  setTimeout(()=>document.getElementById('room-modal').classList.remove('open'),50);
+}
+
+function saveRoom(){
+  const number=document.getElementById('room-number').value.trim();
+  const tenant=document.getElementById('room-tenant').value.trim();
+  const rent=parseInt(document.getElementById('room-rent').value);
+  const paid=parseFloat(document.getElementById('room-paid').value)||0;
+  const floor=parseInt(document.getElementById('room-floor').value)||0;
+  const eid=document.getElementById('room-edit-id').value;
+  if(!number)return alert('Room number is required.');
+  const rooms=load('rooms',[]);
+  if(eid){const i=rooms.findIndex(x=>x.id===eid);rooms[i]={...rooms[i],number,tenant,rent,paid,floor};}
+  else rooms.push({id:'r'+Date.now(),number,tenant,rent,paid,floor,credit:0,lastResetMonth:''});
+  save('rooms',rooms);
+  closeModal('room-modal');
+  renderRooms();if(currentUser?.role==='admin')renderDashboard();
+}
+
+function deleteRoom(id){
+  showConfirm('Delete this room permanently? All data will be lost.',()=>{
+    save('rooms',load('rooms',[]).filter(r=>r.id!==id));
+    renderRooms();if(currentUser?.role==='admin')renderDashboard();
+  });
+}
+
+// ══════════════════════════════════════════
+//  MAINTENANCE
+// ══════════════════════════════════════════
+function getFloorAreas(fi){
+  const rooms=load('rooms',[]).filter(r=>r.floor==fi).map(r=>r.number);
+  const l=FLOOR_LABELS[fi];
+  return [...rooms,`${l} – Stairway (Main)`,`${l} – Stairway (Fire Exit)`,`${l} – Wash Area`,`${l} – Laundry Room`,`${l} – Corridor`,`${l} – Refuse Area`,`${l} – Water Tank / Plumbing`,`${l} – Electrical Panel`,`${l} – Lift Lobby`];
+}
+function populateFloorFilter(){
+  const sel=document.getElementById('maint-filter-floor');
+  sel.innerHTML='<option value="">All Floors</option>'+FLOOR_LABELS.map((l,i)=>`<option value="${i}">${l}</option>`).join('');
+}
+function populateMaintFloorSelect(val){
+  const sel=document.getElementById('maint-floor');
+  sel.innerHTML=FLOOR_LABELS.map((l,i)=>`<option value="${i}" ${i==val?'selected':''}>${l}</option>`).join('');
+  populateMaintAreas();
+}
+function populateMaintAreas(){
+  const fi=parseInt(document.getElementById('maint-floor').value)||0;
+  const areas=getFloorAreas(fi);
+  const sel=document.getElementById('maint-area');
+  const cur=sel.value;
+  sel.innerHTML=areas.map(a=>`<option value="${a}" ${a===cur?'selected':''}>${a}</option>`).join('');
+}
+function populateRentSelect(val){document.getElementById('room-rent').innerHTML=RENT_OPTIONS.map(r=>`<option value="${r}" ${r==val?'selected':''}>${r.toLocaleString()}</option>`).join('');}
+function populateRoomFloorSelect(val){document.getElementById('room-floor').innerHTML=FLOOR_LABELS.map((l,i)=>`<option value="${i}" ${i==val?'selected':''}>${l}</option>`).join('');}
+
+function renderMaint(){
+  const maints=load('maintenance',[]);
+  const q=(document.getElementById('maint-search')?.value||'').toLowerCase();
+  const sf=document.getElementById('maint-filter-status')?.value||'';
+  const ff=document.getElementById('maint-filter-floor')?.value;
+  const list=maints.filter(m=>{
+    const mq=m.title.toLowerCase().includes(q)||m.area.toLowerCase().includes(q)||(m.desc||'').toLowerCase().includes(q);
+    const ms=!sf||m.status===sf;
+    const mf=(ff===''||ff===undefined)||String(m.floor)===String(ff);
+    return mq&&ms&&mf;
+  });
+
+  const el=document.getElementById('maint-cards-list');
+  if(!list.length){el.innerHTML=`<div style="text-align:center;color:var(--text2);padding:40px;font-size:14px">No maintenance issues found</div>`;return;}
+
+  const sBadge=s=>({open:'<span class="badge badge-open">Open</span>','in-progress':'<span class="badge badge-progress">In Progress</span>',resolved:'<span class="badge badge-resolved">Resolved</span>'}[s]||'');
+
+  el.innerHTML=list.map((m,i)=>`
+    <div class="maint-card">
+      <div class="maint-card-header">
+        <div>
+          <div class="maint-card-title">${m.title}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0">
+          ${sBadge(m.status)}
+          <span style="font-size:11px;font-weight:700;color:${PRIO_COLOR[m.priority]||'var(--text2)'};">${(m.priority||'').toUpperCase()}</span>
+        </div>
+      </div>
+      <div class="maint-card-meta">
+        📍 ${m.area} · ${FLOOR_LABELS[m.floor]||'–'}<br>
+        📅 ${m.date}${m.reporter?' · by '+m.reporter:''}<br>
+        ${m.desc?'📝 '+m.desc:''}
+      </div>
+      <div class="maint-card-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openMaintModal('${m.id}')">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteMaint('${m.id}')">🗑 Delete</button>
+      </div>
+    </div>`).join('');
+  updateMaintBadge();
+}
+
+function openMaintModal(id){
+  const edit=id?load('maintenance',[]).find(x=>x.id===id):null;
+  document.getElementById('maint-modal-title').textContent=id?'Edit Issue':'Log Maintenance Issue';
+  document.getElementById('maint-edit-id').value=id||'';
+  populateMaintFloorSelect(edit?.floor||0);
+  if(edit){
+    setTimeout(()=>document.getElementById('maint-area').value=edit.area,20);
+    document.getElementById('maint-title').value=edit.title;
+    document.getElementById('maint-desc').value=edit.desc||'';
+    document.getElementById('maint-priority').value=edit.priority||'medium';
+    document.getElementById('maint-status').value=edit.status;
+  } else {
+    document.getElementById('maint-title').value='';
+    document.getElementById('maint-desc').value='';
+    document.getElementById('maint-priority').value='medium';
+    document.getElementById('maint-status').value='open';
+  }
+  document.getElementById('maint-modal').classList.add('open');
+}
+
+function saveMaint(){
+  const floor=parseInt(document.getElementById('maint-floor').value)||0;
+  const area=document.getElementById('maint-area').value;
+  const title=document.getElementById('maint-title').value.trim();
+  const desc=document.getElementById('maint-desc').value.trim();
+  const priority=document.getElementById('maint-priority').value;
+  const status=document.getElementById('maint-status').value;
+  const eid=document.getElementById('maint-edit-id').value;
+  if(!title)return alert('Issue title is required.');
+  const maints=load('maintenance',[]);
+  const today=new Date().toLocaleDateString('en-KE');
+  if(eid){const i=maints.findIndex(x=>x.id===eid);maints[i]={...maints[i],floor,area,title,desc,priority,status};}
+  else maints.push({id:'m'+Date.now(),floor,area,title,desc,priority,status,date:today,reporter:currentUser?.username});
+  save('maintenance',maints);
+  closeModal('maint-modal');
+  renderMaint();if(currentUser?.role==='admin')renderDashboard();
+}
+
+function deleteMaint(id){
+  showConfirm('Delete this maintenance issue?',()=>{
+    save('maintenance',load('maintenance',[]).filter(m=>m.id!==id));
+    renderMaint();if(currentUser?.role==='admin')renderDashboard();
+  });
+}
+
+// ══════════════════════════════════════════
+//  USERS
+// ══════════════════════════════════════════
+function renderUsers(){
+  const users=load('users',[]);
+  document.getElementById('users-list').innerHTML=users.map(u=>`
+    <div class="user-row">
+      <div class="user-info">
+        <div class="user-name">${u.username}${u.id===currentUser?.id?' <span style="font-size:11px;color:var(--accent)">(you)</span>':''}</div>
+        <div class="user-role-tag">${u.role}</div>
+      </div>
+      ${u.id!=='u1'?`<button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">Remove</button>`:'<span style="font-size:12px;color:var(--text2)">Protected</span>'}
+    </div>`).join('');
+}
+function openUserModal(){
+  document.getElementById('new-username').value='';
+  document.getElementById('new-password').value='';
+  document.getElementById('user-err').textContent='';
+  document.getElementById('user-modal').classList.add('open');
+}
+function saveUser(){
+  const username=document.getElementById('new-username').value.trim();
+  const password=document.getElementById('new-password').value;
+  const role=document.getElementById('new-role').value;
+  const err=document.getElementById('user-err');
+  if(!username){err.textContent='Username required.';return;}
+  if(!password){err.textContent='Password required.';return;}
+  const users=load('users',[]);
+  if(users.find(u=>u.username===username)){err.textContent='Username already taken.';return;}
+  users.push({id:'u'+Date.now(),username,password,role});
+  save('users',users);closeModal('user-modal');renderUsers();
+}
+function deleteUser(id){
+  if(id===currentUser?.id){alert("You can't remove yourself.");return;}
+  showConfirm('Remove this user? They can no longer log in.',()=>{
+    save('users',load('users',[]).filter(u=>u.id!==id));renderUsers();
+  });
+}
+
+// ══════════════════════════════════════════
+//  PASSWORD
+// ══════════════════════════════════════════
+function changePassword(){
+  const cur=document.getElementById('pwd-current').value;
+  const nw=document.getElementById('pwd-new').value;
+  const conf=document.getElementById('pwd-confirm').value;
+  const msg=document.getElementById('pwd-msg');
+  if(!cur||!nw||!conf){msg.style.color='var(--red)';msg.textContent='All fields required.';return;}
+  const users=load('users',[]);
+  const idx=users.findIndex(u=>u.id===currentUser.id);
+  if(users[idx].password!==cur){msg.style.color='var(--red)';msg.textContent='Current password incorrect.';return;}
+  if(nw!==conf){msg.style.color='var(--red)';msg.textContent='New passwords do not match.';return;}
+  if(nw.length<5){msg.style.color='var(--red)';msg.textContent='Minimum 5 characters.';return;}
+  users[idx].password=nw;currentUser.password=nw;
+  save('users',users);
+  msg.style.color='var(--green)';msg.textContent='✓ Password updated!';
+  ['pwd-current','pwd-new','pwd-confirm'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ══════════════════════════════════════════
+//  PROPERTY INFO
+// ══════════════════════════════════════════
+function savePropInfo(){
+  const name=document.getElementById('prop-name').value.trim();
+  if(!name)return;
+  save('propname',name);
+  document.getElementById('login-welcome-msg').textContent='Welcome to '+name;
+  const m=document.getElementById('prop-msg');
+  m.style.color='var(--green)';m.textContent='✓ Saved!';
+  setTimeout(()=>m.textContent='',2500);
+}
+
+// ══════════════════════════════════════════
+//  MODALS
+// ══════════════════════════════════════════
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+let confirmCb=null;
+function showConfirm(msg,cb){
+  document.getElementById('confirm-msg').textContent=msg;confirmCb=cb;
+  document.getElementById('confirm-modal').classList.add('open');
+}
+document.getElementById('confirm-ok').addEventListener('click',()=>{if(confirmCb)confirmCb();closeModal('confirm-modal');});
+document.querySelectorAll('.modal-overlay').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');});});
+</script>
+</body>
+</html>
